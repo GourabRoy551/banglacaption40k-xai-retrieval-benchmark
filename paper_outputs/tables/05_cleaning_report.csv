@@ -1,0 +1,10 @@
+Property,Value
+Original rows,217548
+Removed (missing image),3
+Removed (exact duplicates),0
+Final rows,217545
+Final unique image_paths,43868
+Final unique image_ids,39783
+biboron rows,158664
+bnature rows,38788
+bornon rows,20093

@@ -1,0 +1,11 @@
+Property,Value
+Tokenizer,XLM-RoBERTa (xlm-roberta-base-ViT-B-32)
+Sample size,10000
+Min tokens,5
+Max tokens,77
+Mean tokens,20.49
+Median tokens,19.0
+Std tokens,9.0
+Captions > 77 tokens,0
+Pct > 77 tokens,0.0
+CLIP context length,77

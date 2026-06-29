@@ -1,0 +1,4 @@
+Split,Unique Images,Total Captions,Biboron Images,BNature Images,Bornon Images,Avg Captions/Img
+Train,30707,152289,22248,5598,2861,4.96
+Val,6580,32627,4767,1200,613,4.96
+Test,6581,32610,4768,1200,613,4.96

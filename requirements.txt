@@ -1,0 +1,14 @@
+transformers==4.40.0
+open_clip_torch
+torch
+torchvision
+numpy
+pandas
+matplotlib
+Pillow
+tqdm
+scikit-learn
+scipy
+ftfy
+regex
+sentence-transformers

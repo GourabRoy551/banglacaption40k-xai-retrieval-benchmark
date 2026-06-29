@@ -1,0 +1,6 @@
+Aspect,Finding
+Token ablation (99/100 positive drops),Partial faithfulness confirmed
+Patch perturbation pattern,Bottom > Random > Top drops
+Interpretation,Model relies on context regions
+Literature support,Consistent with Jain & Wallace 2019
+XAI conclusion,Heatmaps highlight high-similarity patches but model depends on low-similarity background context — caution needed when interpreting patch heatmaps as explanations

@@ -1,0 +1,5 @@
+Model,Setting,Direction,R@1,R@5,R@10,MedianRank,MeanRank,N_queries,N_gallery
+xlm-roberta-base-ViT-B-32,Zero-Shot,Image → Text,6.17,15.33,21.26,97,570.9,6581.0,32610.0
+xlm-roberta-base-ViT-B-32,Zero-Shot,Text → Image,1.59,4.61,6.91,766,1359.2,32610.0,6581.0
+xlm-roberta-base-ViT-B-32,Fine-Tuned,Image → Text,17.64,39.23,50.22,10,83.0,,
+xlm-roberta-base-ViT-B-32,Fine-Tuned,Text → Image,11.26,27.38,37.07,24,181.4,,

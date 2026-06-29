@@ -1,0 +1,8 @@
+{
+    "model_name": "xlm-roberta-base-ViT-B-32",
+    "pretrained": "laion5b_s13b_b90k",
+    "total_params_M": 366.1,
+    "image_embed_dim": 512,
+    "text_embed_dim": 512,
+    "device": "cuda:0"
+}

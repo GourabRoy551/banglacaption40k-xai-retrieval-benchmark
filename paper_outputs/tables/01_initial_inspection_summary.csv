@@ -1,0 +1,9 @@
+Property,Value
+Total Rows,217548.0
+Total Columns,9.0
+Unique image_id,39786.0
+Unique image_path,43871.0
+Null Values (total),0.0
+Min captions per image,1.0
+Max captions per image,12.0
+Mean captions per image,5.47

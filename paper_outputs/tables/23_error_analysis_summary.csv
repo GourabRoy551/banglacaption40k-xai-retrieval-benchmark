@@ -1,0 +1,7 @@
+Metric,Value
+Analyzed images,500.0
+Hard failures (>50),134.0
+Perfect R@1,85.0
+Failure rate %,26.8
+Success rate %,17.0
+Median rank,11.0

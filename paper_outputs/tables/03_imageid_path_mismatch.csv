@@ -1,0 +1,5 @@
+Property,Value
+Unique image_ids,39786
+Unique image_paths,43871
+image_ids with >1 image_path,4085
+image_ids in >1 source,4085

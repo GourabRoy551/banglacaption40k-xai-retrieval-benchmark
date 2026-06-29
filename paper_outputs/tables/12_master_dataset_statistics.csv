@@ -1,0 +1,5 @@
+Source,Total Captions,Unique Images,Avg Words/Caption,Median Words,Avg Chars/Caption,Avg Captions/Image,Train Images,Val Images,Test Images
+Biboron,158645,31783,10.44,10.0,62.01,4.99,22248,4767,4768
+Bnature,38788,7998,7.49,7.0,41.81,4.85,5598,1200,1200
+Bornon,20093,4087,6.47,6.0,32.06,4.92,2861,613,613
+TOTAL,217526,43868,9.55,9.0,55.64,4.96,30707,6580,6581

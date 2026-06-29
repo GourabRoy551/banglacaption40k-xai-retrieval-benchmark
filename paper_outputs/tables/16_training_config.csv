@@ -1,0 +1,19 @@
+Setting,Value
+Model,xlm-roberta-base-ViT-B-32
+Pretrained on,laion5b_s13b_b90k
+Frozen layers,ViT image encoder + XLM-RoBERTa text encoder
+Trainable layers,"visual.proj, text.proj.0, text.proj.2, logit_scale"
+Trainable params,1.212M (0.33%)
+Total params,366.1M
+Batch size,128
+Epochs,5
+Optimizer,AdamW
+Learning rate,0.0001
+LR schedule,Linear warmup + CosineAnnealingLR
+Warmup steps,100
+Loss function,Symmetric InfoNCE
+Mixed precision,Yes (torch.cuda.amp)
+Gradient clipping,1.0
+Best epoch,5
+Best val loss,2.2583
+Final train loss,1.6483

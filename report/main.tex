@@ -1,0 +1,201 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+}
+
+\title{BanglaCaption40K XAI Retrieval Benchmark\\Experiment Report}
+\author{Prepared from the experiment outputs}
+\date{June 25, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report describes a full image--text retrieval experiment on a Bengali caption dataset collected from Biboron, BNature, and Bornon sources. The pipeline cleaned and profiled the data, evaluated a multilingual CLIP-style model in zero-shot mode, fine-tuned only the projection layers with a symmetric InfoNCE loss, and then tested whether the visual and token explanations were actually faithful. The main result is simple but important: fine-tuning improves retrieval a lot, especially text-to-image retrieval, but the explanation heatmaps should be read carefully because the perturbation test does not fully support them as causal explanations.
+\end{abstract}
+
+\section{Experiment Setup}
+
+The experiment used \texttt{xlm-roberta-base-ViT-B-32}, pretrained on \texttt{laion5b\_s13b\_b90k}. The model has 366.1M parameters. During fine-tuning, the ViT image encoder and XLM-RoBERTa text encoder were frozen, and only the projection layers plus \texttt{logit\_scale} were trained. That is 1.212M trainable parameters, only 0.33\% of the full model.
+
+The training used AdamW, a learning rate of 0.0001, batch size 128, mixed precision, gradient clipping at 1.0, and a symmetric InfoNCE loss. Training ran for 5 epochs. The validation loss improved from 2.5806 to 2.2583, while training loss moved from 2.7334 to 1.6483. So the model did learn the dataset signal, although the gap between train and validation loss also says the task is not totally solved.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/fig10_training_curves.pdf}
+    \caption{Training and validation loss curves across the five fine-tuning epochs.}
+    \label{fig:training}
+\end{figure}
+
+\section{Dataset After Cleaning}
+
+The original table had 217,548 rows. Only three rows were removed because of missing images, and after length filtering the final dataset kept 217,526 captions. These captions cover 43,868 unique image paths. The final average caption length is 9.55 words, which is short enough for CLIP-style tokenization. A 10,000-caption tokenizer check found a mean of 20.49 tokens and no caption above the 77-token context length.
+
+\begin{table}[H]
+    \centering
+    \caption{Final dataset profile after cleaning.}
+    \label{tab:dataset}
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        Source & Captions & Images & Avg words & Avg chars & Caps/image & Test images \\
+        \midrule
+        Biboron & 158,645 & 31,783 & 10.44 & 62.01 & 4.99 & 4,768 \\
+        BNature & 38,788 & 7,998 & 7.49 & 41.81 & 4.85 & 1,200 \\
+        Bornon & 20,093 & 4,087 & 6.47 & 32.06 & 4.92 & 613 \\
+        \midrule
+        Total & 217,526 & 43,868 & 9.55 & 55.64 & 4.96 & 6,581 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The dataset is clearly imbalanced. Biboron is the largest part of the data, with about 73\% of the final captions. Still, the split kept all three sources represented in train, validation, and test. The final split has 30,707 train images, 6,580 validation images, and 6,581 test images.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figures/fig01_source_distribution.pdf}
+    \caption{Source distribution in the cleaned dataset.}
+    \label{fig:source_dist}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/fig03_caption_length_histograms.pdf}
+    \caption{Caption length distributions across dataset sources.}
+    \label{fig:lengths}
+\end{figure}
+
+\section{Retrieval Results}
+
+Zero-shot retrieval was weak, especially for text-to-image. Image-to-text zero-shot reached 6.17 R@1 and 21.26 R@10, while text-to-image zero-shot reached only 1.59 R@1 and 6.91 R@10. This is not too surprising, because Bengali captions and local image styles are not always well covered by a generic multilingual CLIP model.
+
+Fine-tuning changed the picture strongly. Image-to-text R@1 increased to 17.64, and R@10 reached 50.22. Text-to-image R@1 increased to 11.26, and R@10 reached 37.07. The median rank drop is also important: image-to-text median rank fell from 97 to 10, and text-to-image fell from 766 to 24.
+
+\begin{table}[H]
+    \centering
+    \caption{Zero-shot and fine-tuned retrieval performance.}
+    \label{tab:retrieval}
+    \begin{tabular}{llrrrrr}
+        \toprule
+        Setting & Direction & R@1 & R@5 & R@10 & Median rank & Mean rank \\
+        \midrule
+        Zero-shot & Image $\rightarrow$ Text & 6.17 & 15.33 & 21.26 & 97 & 570.9 \\
+        Fine-tuned & Image $\rightarrow$ Text & 17.64 & 39.23 & 50.22 & 10 & 83.0 \\
+        Zero-shot & Text $\rightarrow$ Image & 1.59 & 4.61 & 6.91 & 766 & 1359.2 \\
+        Fine-tuned & Text $\rightarrow$ Image & 11.26 & 27.38 & 37.07 & 24 & 181.4 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/fig11_zeroshot_vs_finetuned.pdf}
+    \caption{The fine-tuned model improves retrieval in both directions.}
+    \label{fig:zs_ft}
+\end{figure}
+
+\section{Source-Wise Behavior}
+
+The source-wise result is interesting because the biggest source is not automatically the best source. BNature has the best recall in both directions: 21.92 I2T R@1 and 15.03 T2I R@1. Biboron and Bornon are close to each other for image-to-text R@1, but Biboron has a weaker text-to-image score than BNature. One possible reason is that BNature captions may be visually more direct or less ambiguous. This should be treated as an interpretation, not a final proof.
+
+\begin{table}[H]
+    \centering
+    \caption{Fine-tuned retrieval by source on the test set.}
+    \label{tab:sourcewise}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrrrr}
+        \toprule
+        Source & Images & Captions & I2T R@1 & I2T R@5 & I2T R@10 & T2I R@1 & T2I R@5 & T2I R@10 \\
+        \midrule
+        Biboron & 4,768 & 23,804 & 18.29 & 40.62 & 52.12 & 11.82 & 28.05 & 37.81 \\
+        BNature & 1,200 & 5,809 & 21.92 & 44.00 & 54.50 & 15.03 & 35.39 & 46.41 \\
+        Bornon & 613 & 2,997 & 18.27 & 40.62 & 49.59 & 12.91 & 31.36 & 43.11 \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/fig12_sourcewise_retrieval.pdf}
+    \caption{Source-wise retrieval results after fine-tuning.}
+    \label{fig:sourcewise}
+\end{figure}
+
+\section{Explanation And Faithfulness}
+
+The XAI part has two different messages. Token ablation is encouraging: 99 out of 100 sampled captions had a positive maximum similarity drop when an important token was removed. The average maximum drop was 0.0249, while the average mean drop across removed words was 0.0032. That means words do matter, but not every word matters equally.
+
+The patch-level perturbation result is more skeptical. If the heatmap is causally faithful, removing top-scored patches should hurt similarity more than removing random patches, and random should hurt more than bottom patches. The observed order was mostly the reverse: bottom patches caused the largest drop. At 50\% patch removal, top patches dropped similarity by 0.0113, random patches by 0.0260, and bottom patches by 0.0387. So the heatmaps can still be useful as similarity visualizations, but they are not enough as final explanations.
+
+\begin{table}[H]
+    \centering
+    \caption{Image-region perturbation faithfulness test.}
+    \label{tab:faithfulness}
+    \begin{tabular}{rrrrl}
+        \toprule
+        Removed fraction & Top drop & Random drop & Bottom drop & Faithful pattern \\
+        \midrule
+        0.10 & 0.0014 & 0.0006 & 0.0117 & No \\
+        0.20 & 0.0038 & 0.0061 & 0.0180 & No \\
+        0.30 & 0.0062 & 0.0109 & 0.0242 & No \\
+        0.50 & 0.0113 & 0.0260 & 0.0387 & No \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/fig16_token_ablation.pdf}
+    \caption{Token ablation results over the sampled captions.}
+    \label{fig:token_ablation}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/fig17_perturbation_faithfulness.pdf}
+    \caption{Patch perturbation test for heatmap faithfulness.}
+    \label{fig:perturb}
+\end{figure}
+
+\section{Error Analysis}
+
+The error analysis sampled 500 test images. Among them, 85 images were perfect R@1 matches and 134 were hard failures with rank greater than 50. That gives a 17.0\% perfect success rate and a 26.8\% hard-failure rate. The median rank was 11, so the model often gets close, but there is still a long tail of cases where it misses badly.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figures/fig18_error_analysis.pdf}
+    \caption{Examples and summary from the error analysis.}
+    \label{fig:error}
+\end{figure}
+
+\section{Main Findings}
+
+The cleaned dataset is large enough for a serious Bengali image--text retrieval benchmark, with 217,526 captions and 43,868 image paths. The caption lengths are also compatible with CLIP-style context limits, which is a practical good sign.
+
+The model benefits a lot from even parameter-efficient fine-tuning. Training just 0.33\% of the model parameters improved image-to-text R@1 by 11.47 points and text-to-image R@1 by 9.67 points. The median-rank improvements are even more dramatic, especially for text-to-image.
+
+The source-wise analysis says the benchmark is not uniform. BNature gives the best recall, while Biboron dominates the dataset size. So future reporting should keep source-level numbers, otherwise one source can hide another source's weakness.
+
+The XAI result is the most cautionary part. Token ablation supports partial faithfulness, but patch perturbation does not. In plain words, the model may rely on background or contextual regions more than the heatmaps visually suggest. So the heatmaps are useful for inspection, but they should not be sold as complete explanations.
+
+\section{Limitations}
+
+This report is written from the saved outputs, not from a fresh rerun of the whole training job. The numbers therefore reflect the completed experiment artifacts in \texttt{paper\_outputs}. Also, the fine-tuning was intentionally lightweight. More epochs, stronger augmentation, hard-negative mining, or full/partial encoder unfreezing could change the ceiling. Still, for a first benchmark run, the result is pretty clear and useful.
+
+\section{Conclusion}
+
+The experiment shows that a multilingual CLIP-style model can be adapted to Bengali image--text retrieval with a small trainable parameter budget. Fine-tuning improves both retrieval directions and makes the ranking much more usable. At the same time, the explanation tests warn that visual heatmaps need faithfulness checks, not only nice looking figures. This is probably the most important takeaway: the retrieval system improved, but the explanation story needs more care.
+
+\end{document}
